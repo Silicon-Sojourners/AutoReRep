@@ -27,13 +27,27 @@
 
 ---
 
-## If two layers look alike, can you skip one?
+## The camera changed. Should the model change too?
 
-As a neural network processes an image or a passage of text, each layer builds an internal representation of the input. Researchers can inspect these features as vectors or feature maps. When a model struggles with new data, comparing representations can help narrow the search for what went wrong.
+Imagine a wildlife team switches to a new camera. A classifier starts confusing two bird species it used to distinguish reliably. The team can measure the drop in accuracy, but the number leaves a practical question unanswered. **Should they change how they process the images, adapt an early layer or retrain the final classifier?**
 
-Suppose two neighboring layers produce nearly identical features. One layer might be redundant. A small difference, though, could be exactly what separates two easily confused classes. **Would the model still recognize both classes if you skipped that layer?**
+To investigate, researchers can trace how each layer represents the same scene captured by different cameras. These internal representations also offer clues about which blocks might be redundant or where a vision–language model loses the connection between an image and its caption.
 
-AutoReRep helps turn that question into a test. Its agents propose competing explanations, choose mathematical methods, design experiments and review the evidence. In this example, they can compare the original model with a version that bypasses the layer on the same held-out inputs, then check which predictions changed and whether the overall score hides a drop for either class.
+Now suppose a small classifier, called a *probe*, can identify the camera from an early layer. If most photos from the new camera show a lake, the probe may simply recognize water. Even a genuine camera signal could be irrelevant to bird recognition. **Which of the differences we can measure actually affect the model’s decisions?**
+
+## What can the evidence tell us?
+
+A research agent can find a paper and run its code. It still needs to ask whether the method fits the available data and what the result would justify changing.
+
+Consider [Centered Kernel Alignment (CKA)](./AutoReRep-Skill/autorerep/knowledge/AutoReRep-252/methods/M-F03-009.md). Comparing features across cameras requires paired observations, such as two views of the same scene. Matching photos by species alone can pair completely different scenes. The metric also ignores some changes by design. Rotating the feature axes leaves linear CKA unchanged.
+
+Even a high similarity score across cameras can hide a change on the few images the model gets wrong. A low score can coexist with perfectly consistent predictions. Neither score tells us whether adapting that layer will help.
+
+## How AutoReRep chooses the next experiment
+
+AutoReRep first checks which parts of the model researchers can observe and how the samples relate to one another. Its agents derive testable predictions from competing explanations and consult a [method library](./AutoReRep-Skill/autorerep/knowledge/AutoReRep-252/) to select complementary analyses.
+
+For the first edition, our team screened over 4,000 papers with help from research agents and reviewed 252 selected papers by hand. We documented 150 mathematical methods. Each record explains the question a method answers, its assumptions, how to run it, the controls it needs, where it can fail and which conclusions it supports.
 
 <p align="center">
   <a href="./assets/autorerep-method.png">
@@ -43,11 +57,11 @@ AutoReRep helps turn that question into a test. Its agents propose competing exp
   <a href="./assets/autorerep-method.png"><sub>View the full method diagram</sub></a>
 </p>
 
-## Why method choice matters
+In our example, the new camera might render colors differently, or the new photos might simply include more lakeside scenes. Without paired captures, the team can start by asking **whether changing color alone reproduces the same confusion between species**. They can vary the colors of each image while keeping the scene fixed, compare predictions on the originals and copies, and deliberately shuffle the pairs as a negative control for the similarity analysis.
 
-Consider [Centered Kernel Alignment (CKA)](./AutoReRep-Skill/autorerep/knowledge/AutoReRep-252/methods/M-F03-009.md). The two sets of features must describe the same samples in the same order. Shuffling one set breaks the pairing. Rotating the feature axes leaves linear CKA unchanged, while rescaling just one axis can change the score. Before interpreting a similarity score, it helps to ask which differences the method can detect.
+A separate agent checks the raw results against the predictions and controls. Reproducing the errors would establish sensitivity to that color shift. Linking it to failures in the field still requires evidence that the new camera produces such a shift.
 
-To build the first edition of the [method library](./AutoReRep-Skill/autorerep/knowledge/AutoReRep-252/), our team used research agents to screen over 4,000 papers. We selected 252 representative papers, reviewed each one by hand and documented 150 mathematical methods. Each entry explains the question a method addresses, its assumptions, when it applies, which controls it needs, where it can fail and what conclusions the results support. The library can grow as contributors add methods and evidence.
+Once the evidence warrants a separate trial, AutoReRep can test a proposed color correction against a matched control on held-out images. Does it reduce confusion between the species while preserving performance on the original camera? When the evidence is insufficient, AutoReRep can narrow the question, try another method or recommend leaving the model unchanged.
 
 ## Quick start
 
@@ -73,6 +87,6 @@ python AutoReRep-Skill/install.py codex --project "/path/to/project"
 python AutoReRep-Skill/install.py claude --project "/path/to/project"
 ```
 
-## Join the project
+---
 
-What would you like to investigate in your own model? [Open an issue](https://github.com/Silicon-Sojourners/AutoReRep/issues/new) to ask a question, report a bug or suggest a method. If you have a new method card, a reproducible example, a test or a clearer explanation, we welcome your [pull request](https://github.com/Silicon-Sojourners/AutoReRep/compare). Developers and researchers at all experience levels are welcome, including first-time contributors.
+Questions, ideas and first-time contributions are welcome. [Open an issue](https://github.com/Silicon-Sojourners/AutoReRep/issues/new) or [submit a pull request](https://github.com/Silicon-Sojourners/AutoReRep/compare).
