@@ -1,79 +1,78 @@
 <p align="center">
-  <a href="#how-autorerep-works"><img src="./assets/homepage/autorerep.png" alt="AutoReRep method routing agent" width="242"></a>
+  <a href="./docs/workbench.md"><img src="./assets/homepage/autorerep.png" alt="AutoReRep method selection agent" width="242"></a>
 </p>
 
 <h3 align="center">AutoReRep</h3>
 
 <p align="center">
-  An AI agent for neural representation diagnosis.
-  <br>
-  <strong><a href="#how-autorerep-works">Explore how AutoReRep works &raquo;</a></strong>
-  <br><br>
-  <a href="#paper">Paper</a> &nbsp;&middot;&nbsp; <a href="./assets/autorerep-method.png">Diagram</a> &nbsp;&middot;&nbsp; <a href="#project-release">Code &amp; examples</a> &nbsp;&middot;&nbsp; <a href="https://github.com/Silicon-Sojourners/AutoReRep/issues">Issues</a>
+  <strong>English</strong> &nbsp;·&nbsp; <a href="./README.zh-CN.md">简体中文</a>
 </p>
 
 <p align="center">
-  <a href="#paper"><img src="./assets/homepage/aaai.svg" alt="AAAI 2027 Main Track" height="28"></a>
-  <a href="./LICENSE"><img src="./assets/homepage/license.svg" alt="License: Apache 2.0" height="28"></a>
+  A multi-agent system for neural representation diagnosis.
   <br>
-  <a href="#method-library"><img src="./assets/homepage/papers.svg" alt="252 papers" height="28"></a>
-  <a href="#method-library"><img src="./assets/homepage/methods.svg" alt="150 methods" height="28"></a>
-  <a href="#method-library"><img src="./assets/homepage/domains.svg" alt="7 domains" height="28"></a>
+  <strong><a href="./docs/workbench.md">Explore the V2 workbench &raquo;</a></strong>
+  <br><br>
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="./docs/skill.md">Agent skill</a> &nbsp;·&nbsp; <a href="./AutoReRep-Skill/autorerep/knowledge/AutoReRep-252/">Library</a> &nbsp;·&nbsp; <a href="https://github.com/Silicon-Sojourners/AutoReRep/issues">Issues</a>
+</p>
+
+<p align="center">
+  <img src="./assets/homepage/aaai.svg" alt="AAAI 2027 Main Track" height="28">
+  <a href="./LICENSE"><img src="./assets/homepage/license.svg" alt="Apache 2.0 license" height="28"></a>
+  <br>
+  <a href="#quick-start"><img src="./assets/homepage/v2.svg" alt="Latest version V2" height="28"></a>
+  <img src="./assets/homepage/agents.svg" alt="Multi-Agent Systems" height="28">
+  <img src="./assets/homepage/automl.svg" alt="AutoML" height="28">
 </p>
 
 ---
 
+## If two layers look alike, can you skip one?
+
+As a neural network processes an image or a passage of text, each layer builds an internal representation of the input. Researchers can inspect these features as vectors or feature maps. When a model struggles with new data, comparing representations can help narrow the search for what went wrong.
+
+Suppose two neighboring layers produce nearly identical features. One layer might be redundant. A small difference, though, could be exactly what separates two easily confused classes. **Would the model still recognize both classes if you skipped that layer?**
+
+AutoReRep helps turn that question into a test. Its agents propose competing explanations, choose mathematical methods, design experiments and review the evidence. In this example, they can compare the original model with a version that bypasses the layer on the same held-out inputs, then check which predictions changed and whether the overall score hides a drop for either class.
+
 <p align="center">
   <a href="./assets/autorerep-method.png">
-    <img src="./assets/autorerep-method.png" width="100%" alt="AutoReRep turns a research question into competing hypotheses, selects and runs mathematical tests, audits the evidence, and decides whether to investigate further or validate a targeted intervention.">
+    <img src="./assets/autorerep-method.png" width="100%" alt="AutoReRep proposes explanations, selects methods, runs experiments and audits evidence before deciding whether to investigate further or test a change to the model.">
   </a>
   <br>
   <a href="./assets/autorerep-method.png"><sub>View the full method diagram</sub></a>
 </p>
 
-## Two layers look alike. Can you skip one?
+## Why method choice matters
 
-Imagine plotting the similarity between layers of a neural network. Two neighboring blocks stand out. Their representations look almost identical across your dataset. Skipping one block could save computation. How would you decide whether to try it?
+Consider [Centered Kernel Alignment (CKA)](./AutoReRep-Skill/autorerep/knowledge/AutoReRep-252/methods/M-F03-009.md). The two sets of features must describe the same samples in the same order. Shuffling one set breaks the pairing. Rotating the feature axes leaves linear CKA unchanged, while rescaling just one axis can change the score. Before interpreting a similarity score, it helps to ask which differences the method can detect.
 
-**AutoReRep is a research agent that helps you choose mathematical methods to investigate what a neural network has learned.** Start with a question, a model, code, and data. It works through possible explanations, designs tests that can distinguish them, and tracks which conclusions the evidence supports.
+To build the first edition of the [method library](./AutoReRep-Skill/autorerep/knowledge/AutoReRep-252/), our team used research agents to screen over 4,000 papers. We selected 252 representative papers, reviewed each one by hand and documented 150 mathematical methods. Each entry explains the question a method addresses, its assumptions, when it applies, which controls it needs, where it can fail and what conclusions the results support. The library can grow as contributors add methods and evidence.
 
-In the layer example, a small difference between representations could carry the very information the model needs to tell two classes apart. That possibility changes what you might want to measure next.
+## Quick start
 
-| Research question | What to investigate |
-| --- | --- |
-| **Do the layers look alike?** | Compare their representations on the same inputs and check whether the pattern holds across subsets. |
-| **Does the difference matter?** | Test whether the features that change between layers affect predictions on difficult examples. |
-| **Can we skip the block?** | Evaluate a targeted change on held-out data against a matched control, with explicit criteria for what must be preserved. |
+Clone the repository and run the commands below from its root.
 
-## How AutoReRep works
+```sh
+git clone https://github.com/Silicon-Sojourners/AutoReRep.git
+cd AutoReRep
+```
 
-### Start with competing explanations
+**Try a local search.** With Python 3.11 or later, you can look up the method from the example without starting a model service.
 
-AutoReRep maps the research question to the parts of the model you can observe and the comparisons you can make with your data. It then spells out what each explanation predicts. In our example, the block might repeat earlier computation, or it might refine a decision boundary for a small group of inputs. An informative test should help distinguish these possibilities.
+```sh
+python -I -S AutoReRep-Skill/autorerep/scripts/kb.py search "CKA" --kind method --limit 1
+```
 
-### Choose a method that fits the question
+**[Open the research workbench](./docs/workbench.md#start-locally).** On Windows, install Python 3.12 and Node.js 22.12 or later, then run [Start-AutoReRep.cmd](./Start-AutoReRep.cmd). The workbench lets you inspect hypotheses, replay decisions and review the evidence. Sandbox experiments also require Docker with a Linux engine.
 
-AutoReRep checks the assumptions behind each candidate method before selecting a specialist method, a baseline, and a complementary check. When a prerequisite is uncertain, a small pilot can help decide whether to proceed.
+**[Use the agent skill](./docs/skill.md).** To work in an existing project with Codex or Claude Code, choose the matching command and replace the path with your project directory. The installer requires Python 3.11 or later.
 
-### Follow the evidence
+```sh
+python AutoReRep-Skill/install.py codex --project "/path/to/project"
+python AutoReRep-Skill/install.py claude --project "/path/to/project"
+```
 
-Before running a test, AutoReRep records the predictions, data split, metrics, controls, and stopping rules. A separate evidence auditor checks the raw outputs against that plan and the sources behind the methods.
+## Join the project
 
-**A well-run test can rule out an explanation.** A failed control run leaves a different problem to solve. AutoReRep uses that distinction to decide whether to revise a hypothesis, repair the experiment, or pursue another line of inquiry.
-
-The research record brings together the hypotheses, the evidence for and against them, and the limits of each conclusion. If the evidence warrants a change to the model, AutoReRep tests it in a separate trial. The investigation can also end with a useful diagnosis and an open question about what to change.
-
-## Method library
-
-The library connects 252 papers to 150 mathematical methods across seven domains. Each record describes the inputs a method needs, which controls to run, and how far the result can support a claim.
-
-## Paper
-
-**AutoReRep: Routing Mathematical Methods for Neural Representation Diagnosis**<br>
-AAAI 2027 · Main Track
-
-Yunhao Peng, Xulong Huo, Rui Cao, Youcheng Zhang, Dong Liu, Qiyao Hu, Xiang Zhang, Kang Li, and Zheng Wang
-
-## Project release
-
-We will organize and upload the [source code](./src/) and [example projects](./examples/) here after the paper is published.
+What would you like to investigate in your own model? [Open an issue](https://github.com/Silicon-Sojourners/AutoReRep/issues/new) to ask a question, report a bug or suggest a method. If you have a new method card, a reproducible example, a test or a clearer explanation, we welcome your [pull request](https://github.com/Silicon-Sojourners/AutoReRep/compare). Developers and researchers at all experience levels are welcome, including first-time contributors.

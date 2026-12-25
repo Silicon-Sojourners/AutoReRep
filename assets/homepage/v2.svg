@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="28" viewBox="0 0 128 28" role="img" aria-label="LATEST V2">
+  <title>LATEST V2</title>
+  <path fill="#374459" d="M0 0h88v28H0z"/>
+  <path fill="#166ec0" d="M88 0h40v28H88z"/>
+  <g fill="none" stroke="#fff" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" transform="translate(9 6.5) scale(.83)"><path d="M2 5l7-4 7 4v8l-7 4-7-4zM2 5l7 4 7-4M9 9v8"/></g>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle" letter-spacing=".75">
+    <text x="54.5" y="18">LATEST</text>
+    <text x="108.0" y="18">V2</text>
+  </g>
+</svg>

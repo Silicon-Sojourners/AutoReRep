@@ -1,0 +1,14 @@
+include Start-AutoReRep.cmd build_frontend.py
+recursive-include autorerep *.pyi
+recursive-include docs *.md
+recursive-include tools *.py
+recursive-include tests *.py inspiration_cases.json
+recursive-include AutoReRep-Skill *.py *.md *.jsonl *.yaml *.png
+prune AutoReRep-Skill/autorerep/knowledge/AutoReRep-752
+include web/index.html web/package.json web/package-lock.json web/tsconfig.json web/vite.config.ts
+graft web/public
+graft web/src
+graft web/tests
+graft web/dist
+prune web/src/visual/.build
+global-exclude *.py[cod] *.tsbuildinfo .env* .apikey *.log .DS_Store

@@ -1,0 +1,87 @@
+.page.exhibit {
+  height:100%; min-height:625px; padding:var(--desk-top) var(--desk-gutter);
+  display:flex; flex-direction:column; gap:var(--desk-gap);
+  --positive:#087e76; --negative:#65599e; --sheet:clamp(20px,1.65vw,32px);
+}
+.ex-head,.ex-head h1,.ex-prev,.ex-index button,.ex-title,.ex-title h2,.ex-meta,.ex-controls,.ex-insight,.ex-notes h3 {
+  display:flex; align-items:center; gap:12px
+}
+.ex-head h1{font-size:22px;line-height:1.45;gap:14px}
+.ex-head h1 small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:.02em;padding-right:12px}
+.ex-prev{font-size:13px;color:var(--muted);gap:6px}
+.ex-prev span:first-child:not(.anticon){margin-right:6px}
+.ex-prev button.ant-btn{padding-inline:10px;display:grid;place-items:center}
+.ex-content{flex:1;display:grid;grid-template-columns:clamp(245px,18vw,338px) minmax(0,1fr);min-height:0;gap:var(--desk-gap)}
+.ex-index,.ex-focus{background:white;border:1px solid var(--line);border-radius:12px;overflow:auto;min-height:0;overscroll-behavior:contain}
+.ex-index{display:flex;flex-direction:column;padding:10px;gap:3px}
+.ex-index button{flex:none;position:relative;min-height:clamp(60px,7.45vh,84px);width:100%;text-align:start;padding:11px 12px;border:1px solid transparent;border-radius:8px;line-height:1.45;color:var(--ink)}
+.ex-index button:hover{background:#f6f8fc}
+.ex-index button[aria-current]{background:var(--soft);border-color:var(--halo);color:var(--tint)}
+.ex-index i{display:grid;place-items:center;font-size:18px;flex:none;color:#4d6d92;background:#f0f4fb;width:36px;aspect-ratio:1;border-radius:9px}
+.ex-index button[aria-current] i{background:white;color:var(--accent)}
+.ex-index strong{font-size:14px;font-weight:600;display:block}
+.ex-index small{font-size:12px;display:block;margin-top:3px;color:var(--muted)}
+.ex-index .ex-direction{margin-left:auto;color:var(--positive);font-size:17px;font-weight:500}
+.ex-index .loss,.ex-gain.loss b,.ex-title .loss{color:var(--negative)}
+.ex-focus{display:flex;flex-direction:column;min-width:0;padding:var(--sheet);font-variant-numeric:tabular-nums}
+.ex-title{justify-content:space-between;margin-bottom:22px}
+.ex-title h2{font-size:clamp(20px,1.45vw,26px);font-weight:600;line-height:1.45;margin:0;flex-wrap:wrap}
+.ex-signal{display:inline-flex;align-items:center;gap:6px;background:#edf9f6;color:var(--positive);font-size:12px;font-weight:500;padding:4px 10px;border-radius:6px}
+.ex-signal::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ex-signal.loss{background:#f1effb}
+.ex-title p{font-size:13px;color:var(--muted);margin:6px 0 0;line-height:1.5}
+.ex-title p span{margin-inline:6px;color:#9caac1}
+.ex-stats{display:flex;border-block:1px solid var(--line);padding-block:18px}
+.ex-stats div{flex:1;display:flex;flex-direction:column;gap:7px;justify-content:flex-end;padding-inline:clamp(14px,2vw,36px)}
+.ex-stats div:first-child{padding-left:0}
+.ex-stats div:last-child{padding-right:0}
+.ex-stats div+div{border-left:1px solid var(--line)}
+.ex-stats small{font-size:13px;color:var(--muted);line-height:1.45}
+.ex-stats b{font-size:clamp(20px,1.72vw,32px);font-weight:600;letter-spacing:-.02em;color:var(--ink);line-height:1.18;white-space:nowrap}
+.ex-gain b{color:var(--positive)}
+.ex-meta{justify-content:space-between;font-size:13px;line-height:1.6;color:var(--muted);padding-block:13px;flex-wrap:wrap;row-gap:3px}
+.ex-meta em{color:var(--ink);font-style:normal;margin-left:4px}
+.ex-figure{display:flex;flex-direction:column;flex:1;min-height:220px;background:#f6f8fc;border-radius:10px;padding:16px;gap:7px}
+.ex-controls{justify-content:center;gap:6px;flex:none}
+.ex-controls button{background:white;color:var(--muted);font-size:12px;padding:4px 10px;line-height:1.4;border-radius:6px;border:1px solid var(--line)}
+.ex-controls button[aria-pressed=true]{background:var(--soft);color:var(--tint);border-color:var(--halo)}
+.ex-shots{display:flex;align-items:stretch;justify-content:center;min-height:0;flex:1;gap:12px}
+.ex-shots figure{flex:1;margin:0;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.ex-shots .ant-image{display:flex;align-items:center;justify-content:center;min-height:0;width:100%;flex:1}
+.ex-shots .ant-image-img{object-fit:contain;height:100%;width:100%;max-width:100%;border-radius:5px}
+.ex-shots.tiled figure{align-self:center;max-width:300px;height:100%}
+.ex-shots.tiled .ant-image{flex:0 1 auto;max-height:calc(100% - 54px);aspect-ratio:1}
+.ex-shots.tiled .ant-image-img{border-radius:7px}
+.ex-shots figcaption{margin:0;font-size:13px;line-height:1.6;color:#4e647f;text-align:center;text-wrap:balance}
+.ex-shots.tiled figcaption{min-height:3.2em}
+.ex-insight{margin-top:20px;align-items:flex-start;font-size:14px}
+.ex-insight>.anticon{flex:none;font-size:19px;color:var(--accent);margin-top:2px}
+.ex-insight h3,.ex-notes h3{font-size:15px;line-height:1.6;color:var(--ink);margin:0 0 4px}
+.ex-insight p,.ex-notes p{margin:0;line-height:1.8;color:var(--text);text-wrap:pretty;overflow-wrap:anywhere}
+.ex-notes h3 .anticon{color:var(--accent)}
+.ex-notes h3{margin-bottom:10px}
+.ex-notes section+section{padding-top:20px;border-top:1px solid var(--line);margin-top:20px}
+.ex-notes p+p{margin-top:10px}
+.ex-notes code{display:inline-block;margin:10px 8px 0 0;background:var(--soft);color:var(--tint);padding:4px 7px;border-radius:5px}
+.ex-notes a{display:block;padding-block:5px;color:var(--accent)}
+@media(max-height:850px),(max-width:1370px){
+ .page.exhibit{--sheet:18px}
+ .ex-title{margin-bottom:14px}
+ .ex-index{gap:2px;padding:6px}
+ .ex-index button{min-height:56px;padding:7px 8px;gap:9px}
+ .ex-stats{padding-block:12px}
+ .ex-stats div{gap:5px;padding-inline:14px}
+ .ex-meta{padding-block:9px}
+ .ex-figure{min-height:190px;padding:10px}
+ .ex-insight{margin-top:14px}
+ .ex-insight p{font-size:13px}
+ .ex-controls button{padding:2px 8px}
+}
+@media(max-width:1220px){
+ .ex-content{grid-template-columns:210px minmax(0,1fr)}
+ .ex-index i{display:none}
+ .ex-stats{flex-wrap:wrap;gap:10px 0}
+ .ex-stats div{min-width:125px}
+ .ex-stats b{font-size:18px}
+}
+

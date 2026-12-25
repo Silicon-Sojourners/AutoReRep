@@ -1,0 +1,46 @@
+name: Verify V2 and the portable skill
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  skill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: python -I -S tests/test_skill_search.py
+      - run: |
+          python -I -S AutoReRep-Skill/install.py codex --project "$RUNNER_TEMP"
+          python -I -S AutoReRep-Skill/install.py claude --project "$RUNNER_TEMP"
+          python -I -S "$RUNNER_TEMP/.agents/skills/autorerep/scripts/kb.py" stats
+          python -I -S "$RUNNER_TEMP/.claude/skills/autorerep/scripts/kb.py" read R-000231
+
+  workbench:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: python -m pip install -e ".[test,taskdata,browser]" build
+      - run: python -m pytest -q
+      - run: npm ci --prefix web
+      - run: npm test --prefix web
+      - run: npm run build --prefix web
+      - run: python -m build

@@ -1,0 +1,115 @@
+/* User choices are scoped to this browser. Scientific series retain their semantic colors. */
+:root{--tint:color-mix(in srgb,var(--accent) 72%,#0d2547);--halo:color-mix(in srgb,var(--accent) 16%,transparent)}
+.create-btn.ant-btn-primary{background:var(--accent);box-shadow:0 2px 4px var(--halo)}
+.side-nav button.chosen,.side-nav button.chosen:hover,.samples button.pick{background:var(--soft);color:var(--tint)}
+.recent button.current{color:var(--tint)}
+.side-recent{border-top:1px solid var(--line);margin-top:15px;padding-top:15px}
+.recent button.current{background:color-mix(in srgb,var(--soft) 58%,white)}
+.recent .recent-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent .recent-title.split,.recent .recent-title:has(small){display:grid;gap:1px;min-width:0;text-align:left}
+.recent .recent-title.split span,.recent .recent-title small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.recent .recent-title small{font-size:11.5px;line-height:1.5;color:var(--muted);font-weight:400}
+.recent button.current .recent-title small{color:var(--tint)}
+.recent button:has(.recent-title small){height:auto;min-height:49px;padding-block:5px;gap:7px}
+.recent .split span{font-size:12.5px}
+:root{--desk-gutter:24px;--desk-gap:16px;--desk-top:20px}
+@media(max-width:1366px){:root{--desk-gutter:20px;--desk-gap:12px}}
+@media(max-height:840px){:root{--desk-top:14px}}
+.app-shell{grid-template-columns:clamp(214px,15vw,256px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.workspace,.viewport,.recent,.side-recent,.recent button{min-width:0}
+.app-shell:not(.folded) .side{padding-inline:14px}
+.app-shell:not(.folded) .brand{margin:0 12px;height:76px;max-width:150px;flex:none}
+.app-shell .side-nav{margin-block:14px 4px;gap:4px}
+.app-shell:not(.folded) .side :is(.side-nav button,.side-end button,.local-state){padding-inline:12px}
+.app-shell .side :is(button,a):focus-visible,.fold:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.side-recent{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.side-recent .cap-row{flex:none;font-weight:600;padding-inline:12px 6px;height:30px;font-size:12px}
+.side-recent .recent{overflow:auto;min-height:0;overscroll-behavior:contain}
+.side-recent .recent button{padding-inline:12px 9px;gap:10px;text-align:start;line-height:1.55;margin-block:3px}
+.side-recent .recent .recent-title{flex:1;min-width:0}
+.recent .recent-title.split span{font-size:13px;font-weight:500}
+.side-recent .recent .beacon{flex-shrink:0;width:7px;height:7px;box-shadow:none}
+.side-recent .recent .beacon.completed{background:#8b9bb1}
+.side-recent .recent .current .beacon.completed{background:var(--accent)}
+.side-recent .recent .recent-title{font-size:13px}
+.app-shell .side-recent .recent button{gap:12px;padding-left:16px}
+.side-recent .cap-row button:hover{background:var(--soft);color:var(--tint)}
+.app-shell .topbar .crumb-slash{color:#9daec4}
+.side-end{flex:none;padding-block:9px 14px}
+.side-end .local-state{padding-block:0;margin-bottom:2px;min-height:38px}
+.topbar .language-switch{font-size:12px;letter-spacing:.035em;padding-inline:10px}
+.workspace .topbar{min-height:56px;gap:12px;padding-inline:calc(var(--desk-gutter) - 7px) var(--desk-gutter)}
+.topbar .crumb{gap:12px}
+.topbar .toolbar{gap:4px}
+.toolbar .presentation-action.ant-btn{padding-inline:9px;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+.app-shell.presenting{grid-template-columns:minmax(0,1fr)}
+.presenting .topbar{padding-inline:var(--desk-gutter)}
+.presentation-home{display:flex;align-items:center;padding-right:18px;border-right:1px solid var(--line);margin-right:6px}
+.presentation-home img{width:132px;height:25px;object-fit:contain}
+.presenting .toolbar .presentation-action{color:var(--tint);background:var(--soft)}
+.workspace .viewport{scrollbar-gutter:auto}
+.app-shell :where(.viewport,.side) :where(button,a){text-underline-offset:3px}
+.topbar .language-switch .anticon:first-child{font-size:15px}
+.topbar .language-switch .anticon:last-child{font-size:10px}
+.language-menu .anticon-check{padding-left:10px;color:var(--accent)}
+.language-menu li:last-child{border-top:1px solid var(--line);margin-top:5px}
+.app-shell .toolbar .ant-btn-text{color:var(--text)}
+.app-shell .toolbar .ant-btn-text:hover{color:var(--tint);background:var(--soft)}
+.fold,.toolbar,.crumb button{flex:none}
+.toolbar{min-width:0}
+.app-shell :is(.ri-side,.reading,.list nav,.kb-scroll,.at-scroll,.at-grid){overscroll-behavior:contain;scrollbar-gutter:stable}
+.app-shell :is(.ri-side,.reading,.list nav,.kb-scroll,.at-scroll,.at-grid):focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+img[src$="icon_hypothesis.png"],img[src$="icon_experiment_design.png"]{filter:grayscale(1) sepia(1) hue-rotate(174deg) saturate(1.8)}
+.builder h3 .anticon,.overview h3 .anticon,.headline div,.statement .heading,.text-link:hover,.statement .heading .anticon{color:var(--accent)}
+.study-report{background:linear-gradient(110deg,white,var(--soft) 72%,color-mix(in srgb,var(--accent) 9%,#edfffe));border-color:var(--halo)}
+.headline span{color:var(--tint)}
+.proposal .inset .claim,.material-row .anticon:first-child,.samples button:hover{background:var(--soft);color:var(--tint)}
+.measure span:first-child em,.legend i:first-child{background:var(--accent)}
+.study-tabs .ant-tabs-tab-btn{display:flex;align-items:center}
+.study-tabs .ant-tabs-tab-btn small{display:block;font-size:12px;line-height:1.4;color:var(--muted);font-weight:400}
+.app-shell.wideNav:not(.folded):not(.presenting){grid-template-columns:clamp(242px,18vw,304px) minmax(0,1fr)}
+.wideNav .side-nav button,.wideNav .side-end button,.wideNav .create-btn,.wideNav .local-state{white-space:normal;height:auto;min-height:42px;line-height:1.45;overflow-wrap:anywhere;padding-block:9px}
+.wideNav .side-nav button .anticon,.wideNav .side-end button .anticon{flex:none}
+.wideNav .local-state{font-size:11px}
+html[data-dual="true"] .side-nav button{min-height:56px}
+html[data-dual="true"] .ant-segmented-item-label{white-space:normal;line-height:1.4;padding:7px 9px;min-height:32px}
+html[data-dual="true"] .study-tabs .ant-tabs-tab{margin-left:16px!important}
+html[data-dual="true"] .study-tabs .ant-tabs-tab:first-child{margin-left:0!important}
+html[data-dual="true"] .study-tabs .ant-tabs-tab .anticon{display:none}
+.wideNav .study-tabs .ant-tabs-tab{font-size:14px}
+.wideNav .record-line{grid-template-columns:minmax(174px,1fr) 12% 15% 14% 14% 35px;gap:7px}
+.wideNav .record-line .ant-btn{max-width:35px}
+.wideNav .build-title .ant-steps{width:42%}
+.wideNav .build-title .ant-steps-item-title{line-height:1.5;max-width:145px}
+.wideNav .launch-row,.wideNav .launch-row .row,.wideNav .statement .row,.wideNav .journal h3{flex-wrap:wrap}
+.wideNav .overview .block>.row,.wideNav .materials>.row,.wideNav .proposal .row{flex-wrap:wrap;gap:6px}
+.wideNav .build-title>div:first-child{max-width:54%}
+.wideNav .score-line .verdict{white-space:normal}
+.matches{border-left:2px solid var(--halo);padding-left:13px;margin-top:20px}
+.matches .row{flex-wrap:wrap;gap:8px}
+.matches b{font-size:13px}
+.matches details{border:0;padding:0;margin-top:8px}
+.matches summary{color:#374d6b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.matches summary span{color:var(--accent);font-variant-numeric:tabular-nums;font-size:12px;margin-right:3px}
+.matches p{font-size:13px;line-height:1.65;margin-top:4px}
+.overview .unit-links+section{margin-top:18px}
+html[data-density="compact"]{--pad:15px}
+html[data-density="compact"] .page{padding:16px 20px 26px}
+html[data-density="compact"] .topbar{min-height:48px}
+html[data-density="compact"] .record-line{padding-block:11px}
+html[data-density="compact"] .study-report{padding-block:19px}
+html[data-density="compact"] .recent button{min-height:31px;padding-block:4px}
+html[data-density="compact"] .study-grid{gap:12px;margin-top:12px}
+html[data-density="large"]{--pad:clamp(22px,2vw,38px);font-size:15px}
+html[data-density="large"] .record-line,html[data-density="large"] .reading p,html[data-density="large"] .original-q{font-size:15px}
+html[data-density="large"] .recent button{min-height:44px;font-size:14px}
+html[data-density="large"] .study-grid{gap:24px;margin-top:24px}
+html[data-motion="false"] *,html[data-motion="false"] *:before,html[data-motion="false"] *:after{animation-duration:.001ms!important;transition-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+@media(max-width:1370px){
+ .wideNav .build-title{align-items:start;flex-direction:column}
+ .wideNav .build-title>div:first-child{max-width:100%}
+ .wideNav .build-title .ant-steps{width:min(100%,600px)}
+ .wideNav .side-nav kbd{display:none}
+ .wideNav .study-tabs .ant-tabs-tab{font-size:13px}
+ .wideNav .statement h2{font-size:16px}
+}
