@@ -27,27 +27,51 @@
 
 ---
 
-## The camera changed. Should the model change too?
+## From neural representation analysis to model intervention
 
-Imagine a wildlife team switches to a new camera. A classifier starts confusing two bird species it used to distinguish reliably. The team can measure the drop in accuracy, but the number leaves a practical question unanswered. **Should they change how they process the images, adapt an early layer or retrain the final classifier?**
+Deep neural networks encode, organize and transform information from images, text and other signals across successive layers. Studying the internal representations that emerge helps researchers explain model behavior, diagnose failures and guide improvements.
 
-To investigate, researchers can trace how each layer represents the same scene captured by different cameras. These internal representations also offer clues about which blocks might be redundant or where a vision–language model loses the connection between an image and its caption.
+Final predictions alone rarely tell us which blocks in a classifier are redundant, where a distribution shift first affects a network, how to repair misalignment between modalities or which parameters to update during test-time adaptation. These decisions require a closer look at how information evolves across layers, modules and time.
 
-Now suppose a small classifier, called a *probe*, can identify the camera from an early layer. If most photos from the new camera show a lake, the probe may simply recognize water. Even a genuine camera signal could be irrelevant to bird recognition. **Which of the differences we can measure actually affect the model’s decisions?**
+Researchers use tools such as UMAP, SVCCA, RSA and CKA to reduce dimensionality and compare representations. Differential geometry, algebraic topology, optimal transport, information theory and learning dynamics offer complementary perspectives on how high-dimensional representations evolve.
 
-## What can the evidence tell us?
+**How can we turn an observed pattern in a representation into reliable evidence for a specific change to the model?**
 
-A research agent can find a paper and run its code. It still needs to ask whether the method fits the available data and what the result would justify changing.
+## Why is representation analysis difficult?
 
-Consider [Centered Kernel Alignment (CKA)](./AutoReRep-Skill/autorerep/knowledge/AutoReRep-252/methods/M-F03-009.md). Comparing features across cameras requires paired observations, such as two views of the same scene. Matching photos by species alone can pair completely different scenes. The metric also ignores some changes by design. Rotating the feature axes leaves linear CKA unchanged.
+### Different mathematical methods answer different questions
 
-Even a high similarity score across cameras can hide a change on the few images the model gets wrong. A low score can coexist with perfectly consistent predictions. Neither score tells us whether adapting that layer will help.
+Methods differ in their assumptions about sample correspondence, coordinate transformations, spatial structure and invariance. They also vary in how much data they require.
 
-## How AutoReRep chooses the next experiment
+To compare two sets of representations with [Centered Kernel Alignment (CKA)](./AutoReRep-Skill/autorerep/knowledge/AutoReRep-252/methods/M-F03-009.md), researchers must establish which samples correspond and which transformations leave the score unchanged. Even a correctly computed score can be uninformative if the method’s assumptions conflict with the data or the property under investigation.
 
-AutoReRep first checks which parts of the model researchers can observe and how the samples relate to one another. Its agents derive testable predictions from competing explanations and consult a [method library](./AutoReRep-Skill/autorerep/knowledge/AutoReRep-252/) to select complementary analyses.
+Method selection therefore depends on the research objective, the model architecture, the relationships among samples and the intended intervention.
 
-For the first edition, our team screened over 4,000 papers with help from research agents and reviewed 252 selected papers by hand. We documented 150 mathematical methods. Each record explains the question a method answers, its assumptions, how to run it, the controls it needs, where it can fail and which conclusions it supports.
+### Different kinds of evidence support different claims
+
+Decodability, representational similarity, functional compatibility and the causal effects of an intervention are distinct properties.
+
+A probe’s high accuracy may partly reflect its own capacity to fit labels. High similarity between two layers is insufficient to establish that one can safely replace the other. Conversely, layers with low static similarity may still be functionally compatible on a given task.
+
+To justify a model change, researchers must define the question, select an appropriate method, formulate testable hypotheses, design controls and validate the proposed intervention in a separate experiment. An unchecked assumption at any stage can undermine the decision.
+
+### Research automation leaves methodological questions open
+
+Research agents powered by large language models can search and synthesize the literature, generate code, run experiments and refine their approach. In representation analysis, however, the criteria for deciding whether a method applies and whether the evidence is sufficient often remain implicit.
+
+An agent can implement CKA without checking its pairing and invariance assumptions. It can also run an experiment successfully while leaving open whether the results justify the proposed change.
+
+Two closely related questions guide our work.
+
+**Which mathematical methods are appropriate for the model, the available data and the constraints of the task?**
+
+**What conclusions and intervention decisions can the resulting evidence support?**
+
+## AutoReRep
+
+AutoReRep is a multi-agent framework for exploratory representation analysis, diagnosis of model mechanisms and evidence-guided model improvement.
+
+Its agents iteratively select mathematical methods and evaluate the evidence, combining complementary perspectives as the research question evolves.
 
 <p align="center">
   <a href="./assets/autorerep-method.png">
@@ -57,11 +81,15 @@ For the first edition, our team screened over 4,000 papers with help from resear
   <a href="./assets/autorerep-method.png"><sub>View the full method diagram</sub></a>
 </p>
 
-In our example, the new camera might render colors differently, or the new photos might simply include more lakeside scenes. Without paired captures, the team can start by asking **whether changing color alone reproduces the same confusion between species**. They can vary the colors of each image while keeping the scene fixed, compare predictions on the originals and copies, and deliberately shuffle the pairs as a negative control for the similarity analysis.
+To build the first edition of our [structured knowledge base](./AutoReRep-Skill/autorerep/knowledge/AutoReRep-252/), we screened over 4,000 papers with the help of research agents. Our team selected 252 representative papers, reviewed each one by hand and documented 150 mathematical methods.
 
-A separate agent checks the raw results against the predictions and controls. Reproducing the errors would establish sensitivity to that color shift. Linking it to failures in the field still requires evidence that the new camera produces such a shift.
+Each record describes the problem a method addresses, its mathematical assumptions, when it applies, how to run it, the controls it requires, where it can fail and the limits of the conclusions it supports. Agents use these records to refine questions, generate hypotheses, select methods, plan experiments and design interventions. The knowledge base can grow as new research becomes available.
 
-Once the evidence warrants a separate trial, AutoReRep can test a proposed color correction against a matched control on held-out images. Does it reduce confusion between the species while preserving performance on the original camera? When the evidence is insufficient, AutoReRep can narrow the question, try another method or recommend leaving the model unchanged.
+Given a model, data and task objective, AutoReRep translates the research question into testable hypotheses about the model’s representations. Specialized agents select complementary analyses, design experiments that distinguish competing explanations and introduce negative controls to expose spurious effects. A separate evidence auditor checks the claims against the raw experimental results.
+
+When the evidence is insufficient, AutoReRep can narrow the question, revise a hypothesis, select another method or defer intervention. A proposed change proceeds to a separate controlled trial only when the evidence meets the criteria for that intervention.
+
+**AutoReRep connects mathematical methods to concrete problems in deep learning so that research agents can explain why a method applies, what its results mean and whether the evidence warrants the next step.**
 
 ## Quick start
 
@@ -72,7 +100,7 @@ git clone https://github.com/Silicon-Sojourners/AutoReRep.git
 cd AutoReRep
 ```
 
-**Try a local search.** With Python 3.11 or later, you can look up the method from the example without starting a model service.
+**Try a local search.** With Python 3.11 or later, you can look up the CKA method card without starting a model service.
 
 ```sh
 python -I -S AutoReRep-Skill/autorerep/scripts/kb.py search "CKA" --kind method --limit 1
