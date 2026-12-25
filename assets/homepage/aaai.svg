@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="222" height="28" viewBox="0 0 222 28" role="img" aria-label="AAAI 2027 MAIN TRACK">
+  <title>AAAI 2027 MAIN TRACK</title>
+  <path fill="#374459" d="M0 0h112v28H0z"/>
+  <path fill="#126cc0" d="M112 0h110v28H112z"/>
+  <g fill="none" stroke="#fff" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" transform="translate(9 6.5) scale(.83)"><path d="m1 6 8-4 8 4-8 4z M4 8v4q5 4 10 0V8M17 6v7"/></g>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle" letter-spacing=".75">
+    <text x="66.5" y="18">AAAI 2027</text>
+    <text x="167.0" y="18">MAIN TRACK</text>
+  </g>
+</svg>

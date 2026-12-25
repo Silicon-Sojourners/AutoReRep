@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="155" height="28" viewBox="0 0 155 28" role="img" aria-label="METHODS 150">
+  <title>METHODS 150</title>
+  <path fill="#374459" d="M0 0h106v28H0z"/>
+  <path fill="#126cc0" d="M106 0h49v28H106z"/>
+  <g fill="none" stroke="#fff" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" transform="translate(9 6.5) scale(.83)"><path stroke-width="2" d="M14.5 5V2.5h-11L10 9l-6.5 6.5h11V13"/></g>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle" letter-spacing=".75">
+    <text x="63.5" y="18">METHODS</text>
+    <text x="130.5" y="18">150</text>
+  </g>
+</svg>
