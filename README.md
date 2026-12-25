@@ -25,6 +25,19 @@
   <img src="./assets/homepage/automl.svg" alt="AutoML" height="28">
 </p>
 
+<h3 align="center">Inside the workbench</h3>
+
+<p align="center">
+  <a href="./assets/posters/01-workspace-en.png" title="Workspace · View in 4K"><img width="47%" alt="Research workspace with study objectives and filtered project results" src="./assets/posters/previews/01-workspace-en.png"></a>&nbsp;
+  <a href="./assets/posters/02-knowledge-en.png" title="Research atlas · View in 4K"><img width="47%" alt="Research atlas linking questions, mathematical methods and source records" src="./assets/posters/previews/02-knowledge-en.png"></a>
+  <br>
+  <a href="./assets/posters/03-hypotheses-en.png" title="Hypotheses · View in 4K"><img width="31%" alt="Two competing explanations for a change in MetaCLIP accuracy" src="./assets/posters/previews/03-hypotheses-en.png"></a>&nbsp;
+  <a href="./assets/posters/04-evidence-hub-en.png" title="Evidence Hub · View in 4K"><img width="31%" alt="Evidence Hub linking MetaCLIP observations to diagnostic tests before independent holdout validation" src="./assets/posters/previews/04-evidence-hub-en.png"></a>&nbsp;
+  <a href="./assets/posters/05-visual-lab-en.png" title="Visual Lab · View in 4K"><img width="31%" alt="Visual Lab comparing a candidate with the baseline and controls on diagnostic data" src="./assets/posters/previews/05-visual-lab-en.png"></a>
+  <br>
+  <sub>Click for 4K &nbsp;·&nbsp; <a href="./assets/posters/evidence-hub-bilingual.png">Bilingual Evidence Hub poster</a></sub>
+</p>
+
 ---
 
 ## From neural representation analysis to model intervention

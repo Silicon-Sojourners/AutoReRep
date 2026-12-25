@@ -25,6 +25,19 @@
   <img src="./assets/homepage/automl.svg" alt="AutoML" height="28">
 </p>
 
+<h3 align="center">工作台实机展示</h3>
+
+<p align="center">
+  <a href="./assets/posters/01-workspace-zh.png" title="研究工作台 · 查看 4K 原图"><img width="47%" alt="研究工作台，查看研究目标与筛选后的项目记录" src="./assets/posters/previews/01-workspace-zh.png"></a>&nbsp;
+  <a href="./assets/posters/02-knowledge-zh.png" title="研究单元图谱 · 查看 4K 原图"><img width="47%" alt="研究单元图谱，查看研究问题与数学方法之间的关联" src="./assets/posters/previews/02-knowledge-zh.png"></a>
+  <br>
+  <a href="./assets/posters/03-hypotheses-zh.png" title="竞争假设 · 查看 4K 原图"><img width="31%" alt="竞争假设，比较 MetaCLIP 准确率变化的两种解释" src="./assets/posters/previews/03-hypotheses-zh.png"></a>&nbsp;
+  <a href="./assets/posters/04-evidence-hub-zh.png" title="证据中心 · 查看 4K 原图"><img width="31%" alt="证据中心，追溯 MetaCLIP 研究的观察与诊断实验，尚未进行独立留出验证" src="./assets/posters/previews/04-evidence-hub-zh.png"></a>&nbsp;
+  <a href="./assets/posters/05-visual-lab-zh.png" title="可视化实验室 · 查看 4K 原图"><img width="31%" alt="可视化实验室，在诊断集上对比候选方法、基线与对照" src="./assets/posters/previews/05-visual-lab-zh.png"></a>
+  <br>
+  <sub>点击查看 4K 原图 &nbsp;·&nbsp; <a href="./assets/posters/evidence-hub-bilingual.png">证据中心双语长图</a></sub>
+</p>
+
 ---
 
 ## 从神经表征分析到模型干预
