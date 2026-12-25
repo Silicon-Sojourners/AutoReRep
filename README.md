@@ -93,28 +93,107 @@ When the evidence is insufficient, AutoReRep can narrow the question, revise a h
 
 ## Quick start
 
-Clone the repository and run the commands below from its root.
+**To explore the library**, follow step 1 and try the local search. **To run the workbench**, continue through step 2. Autonomous studies also need a model API key and a local sandbox (steps 3–4).
+
+### 1. Prepare your environment
+
+Install Git, **Python 3.12** and **Node.js 22.12 or later** with npm. The first launch downloads dependencies. Run the following commands in a terminal, then keep the repository root as your working directory.
 
 ```sh
 git clone https://github.com/Silicon-Sojourners/AutoReRep.git
 cd AutoReRep
 ```
 
-**Try a local search.** With Python 3.11 or later, you can look up the CKA method card without starting a model service.
+**Optional offline check.** With just Python 3.11 or later, you can look up the CKA method card. This command uses the bundled library and needs no API key, Node.js or Docker. On Windows, use `py -3.12` in place of `python` if needed.
 
 ```sh
 python -I -S AutoReRep-Skill/autorerep/scripts/kb.py search "CKA" --kind method --limit 1
 ```
 
-**[Open the research workbench](./docs/workbench.md#start-locally).** On Windows, install Python 3.12 and Node.js 22.12 or later, then run [Start-AutoReRep.cmd](./Start-AutoReRep.cmd). The workbench lets you inspect hypotheses, replay decisions and review the evidence. Sandbox experiments also require Docker with a Linux engine.
+Look for `M-F03-009` in the result.
 
-**[Use the agent skill](./docs/skill.md).** To work in an existing project with Codex or Claude Code, choose the matching command and replace the path with your project directory. The installer requires Python 3.11 or later.
+### 2. Start the workbench
+
+**Windows (PowerShell).** Check that the Python launcher and Node.js are available, then run [Start-AutoReRep.cmd](./Start-AutoReRep.cmd). You can also double-click the file.
+
+```powershell
+py -3.12 --version
+node --version
+npm.cmd --version
+.\Start-AutoReRep.cmd
+```
+
+The launcher creates `.venv`, installs the Python dependencies, builds the web interface and opens your browser. Use the same launcher on subsequent runs. If the `py` launcher cannot find Python 3.12 but `python --version` shows 3.12, run `python -m venv .venv` first. The launcher will reuse that environment.
+
+**macOS or Linux (Bash/Zsh).** Create a virtual environment and build the interface once.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+npm --prefix web ci
+npm --prefix web run build
+python -m autorerep --open
+```
+
+For subsequent runs, activate the environment with `source .venv/bin/activate` and run `python -m autorerep --open`.
+
+**Check the service.** Open [http://127.0.0.1:4396/](http://127.0.0.1:4396/) if the browser does not open automatically. The [status endpoint](http://127.0.0.1:4396/api/status) should show the application version and library statistics. Keep the terminal open while you work. Press `Ctrl+C` there to stop the service.
+
+### 3. Configure your API key
+
+Create a key with [DeepSeek](https://platform.deepseek.com/api_keys) or [OpenAI](https://platform.openai.com/api-keys). Use a model ID available to that account.
+
+1. Open **Settings → Model & data** in the left sidebar. Under **Planning**, select **Online only**.
+2. In **Model ID**, select or enter a DeepSeek (`deepseek-…`) or OpenAI (`gpt-…`) model. A fresh installation defaults to `deepseek-flash`. Check that the provider name beside **API Key** matches your key.
+3. Paste the key and click **Test connection**. This checks authentication and whether the provider lists the selected model. If the model is missing, select an ID your account can access.
+4. Click **Save**. A key entered here lasts only until the local service stops.
+
+**To reuse a key after restarting**, set the matching environment variable before launch or create a plain-text `.env` file in the workbench directory. The default location is `%USERPROFILE%\.autorerep-studio\.env` on Windows and `~/.autorerep-studio/.env` on macOS/Linux. If you set `AUTOREREP_HOME`, put the file in that directory.
+
+Keep only the line for your provider and replace the placeholder with your key.
+
+```dotenv
+DEEPSEEK_API_KEY=your_deepseek_key
+OPENAI_API_KEY=your_openai_key
+```
+
+Restart the service, leave the **API Key** field blank and test the connection again. Environment variables take precedence over the file. Keep keys out of the repository, uploaded materials, screenshots and issue reports.
+
+### 4. Run a sandbox experiment
+
+Browsing the workbench does not require Docker. For autonomous experiments, start a **local Docker engine using Linux containers**. In a second terminal at the repository root, build the images you need in order. For CPU numerical experiments, stop after `setup_openlab`. Add `setup_torch` for PyTorch and `setup_projects` for repository projects. The initial builds need network access. The PyTorch image uses CUDA wheels, so check platform compatibility before building it on ARM hardware.
+
+**Windows (PowerShell)**
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.setup_openlab
+.\.venv\Scripts\python.exe -m tools.setup_torch
+.\.venv\Scripts\python.exe -m tools.setup_projects
+```
+
+**macOS or Linux**
+
+```sh
+source .venv/bin/activate
+python -m tools.setup_openlab
+python -m tools.setup_torch
+python -m tools.setup_projects
+```
+
+Open [New study](http://127.0.0.1:4396/#new/open), add your materials, describe your research question and select **Discuss**. Choose **Confirm goal & set limits**, review the compute budget and launch the study. Discussion sends your message, material summaries and relevant excerpts to the model provider. See the [workbench guide](./docs/workbench.md#bring-your-own-project) for input formats and study options.
+
+### Use the skill in an existing project
+
+You can also use [AutoReRep Skill](./docs/skill.md) in Codex or Claude Code without starting the workbench. With Python 3.11 or later, run **one** of the following commands from this repository, replacing the path with an existing project directory.
 
 ```sh
 python AutoReRep-Skill/install.py codex --project "/path/to/project"
 python AutoReRep-Skill/install.py claude --project "/path/to/project"
 ```
 
----
+## Contributing
+
+We welcome everyone interested in neural representation analysis to help build AutoReRep. You can share a research question, improve a method card, contribute a reproducible example or help make the workbench easier to use.
 
 Questions, ideas and first-time contributions are welcome. [Open an issue](https://github.com/Silicon-Sojourners/AutoReRep/issues/new) or [submit a pull request](https://github.com/Silicon-Sojourners/AutoReRep/compare).

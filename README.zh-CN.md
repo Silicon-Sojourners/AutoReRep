@@ -93,28 +93,111 @@ AutoReRep 是一个由数学方法知识驱动的多智能体研究框架，面�
 
 ## 快速开始
 
-先克隆仓库，进入项目根目录。
+**只想查方法**，完成第 1 步的本地检索即可。**想打开研究工作台**，继续完成第 2 步。运行自主研究还需要配置模型 API Key 和本地实验沙箱，见第 3、4 步。
+
+### 1. 准备环境
+
+工作台推荐使用 **Python 3.12** 和 **Node.js 22.12 或更高版本**（含 npm）。安装 Git 后，打开终端，克隆仓库并进入项目根目录。首次启动需要联网下载依赖。
 
 ```sh
 git clone https://github.com/Silicon-Sojourners/AutoReRep.git
 cd AutoReRep
 ```
 
-**先试一次本地检索。** 使用 Python 3.11 或更高版本即可查找上文的 CKA 方法卡，无需启动模型服务。
+**试一次本地检索（可选）。** 只要有 Python 3.11 或更高版本，就可以在随仓库提供的知识库中查询 CKA 方法卡，无需 API Key、Node.js 或 Docker。Windows 下如果找不到 `python`，可以换成 `py -3.12`。
 
 ```sh
 python -I -S AutoReRep-Skill/autorerep/scripts/kb.py search "CKA" --kind method --limit 1
 ```
 
-**[启动研究工作台](./docs/workbench.md#start-locally)。** 在 Windows 上安装 Python 3.12 和 Node.js 22.12 或更高版本，然后运行 [Start-AutoReRep.cmd](./Start-AutoReRep.cmd)。你可以在工作台中查看假设、回放研究决策并核查证据。运行沙箱实验还需要使用 Linux 引擎的 Docker。
+返回结果中应包含方法编号 `M-F03-009`。
 
-**[在现有项目中使用智能体技能](./docs/skill.md)。** 根据你使用的 Codex 或 Claude Code，选择对应的一条命令，将路径替换为现有项目的目录。安装脚本需要 Python 3.11 或更高版本。
+### 2. 启动研究工作台
+
+**Windows（PowerShell）**
+
+先检查 Python 启动器和 Node.js 是否可用，再运行 [Start-AutoReRep.cmd](./Start-AutoReRep.cmd)。也可以在文件管理器中双击该文件。
+
+```powershell
+py -3.12 --version
+node --version
+npm.cmd --version
+.\Start-AutoReRep.cmd
+```
+
+启动脚本会创建 `.venv` 虚拟环境、安装 Python 依赖、构建前端并打开浏览器。以后运行同一个脚本即可。如果 `py` 启动器找不到 Python 3.12，但 `python --version` 显示版本为 3.12，可以先运行 `python -m venv .venv`，启动脚本会复用该环境。
+
+**macOS 或 Linux（Bash / Zsh）**
+
+首次运行时，在项目根目录创建虚拟环境、安装依赖并构建前端。
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+npm --prefix web ci
+npm --prefix web run build
+python -m autorerep --open
+```
+
+以后启动时，先运行 `source .venv/bin/activate`，再运行 `python -m autorerep --open`。
+
+**确认启动成功。** 如果浏览器没有自动打开，请访问 [http://127.0.0.1:4396/](http://127.0.0.1:4396/)。[服务状态页](http://127.0.0.1:4396/api/status)应显示应用版本和知识库统计信息。使用期间请保持终端开启，结束时在该终端按 `Ctrl+C` 停止服务。
+
+### 3. 配置 API Key
+
+在 [DeepSeek](https://platform.deepseek.com/api_keys) 或 [OpenAI](https://platform.openai.com/api-keys) 平台创建 API Key，并确认该账户可用的模型 ID。
+
+1. 点击左侧栏的 **本地设置 → 模型与数据**，在 **研究规划** 中选择 **仅在线模型**。
+2. 在 **模型 ID** 中选择或输入 DeepSeek（`deepseek-…`）或 OpenAI（`gpt-…`）的模型 ID。首次安装默认使用 `deepseek-flash`。确认 **API Key** 旁显示的服务商与你的密钥一致。
+3. 粘贴密钥，点击 **测试连接**。工作台会验证身份，并检查服务商返回的模型列表中是否包含所选 ID。如果提示模型不可用，请改用该账户有权访问的模型 ID。
+4. 点击 **保存设置**。在界面中输入的密钥只在当前服务进程中有效，重启服务后需重新输入。
+
+**如果希望重启后继续使用密钥**，可以在启动前设置对应的环境变量，或在工作台目录中创建纯文本文件 `.env`。Windows 默认路径为 `%USERPROFILE%\.autorerep-studio\.env`，macOS 和 Linux 默认路径为 `~/.autorerep-studio/.env`。如果设置了 `AUTOREREP_HOME`，请把文件放在该目录下。
+
+只保留你使用的服务商对应的那一行，将占位内容替换为自己的密钥。
+
+```dotenv
+DEEPSEEK_API_KEY=your_deepseek_key
+OPENAI_API_KEY=your_openai_key
+```
+
+重启服务，保持 **API Key** 输入框为空，再次测试连接。环境变量优先于文件中的配置。请勿将密钥提交到仓库，或放入上传的研究材料、截图和 Issue 中。
+
+### 4. 运行沙箱实验
+
+浏览工作台无需安装 Docker。运行自主实验时，请先启动使用 **Linux 容器的本地 Docker 引擎**。新开一个终端，进入项目根目录，按以下顺序构建所需镜像。只做 CPU 数值实验时，运行到 `setup_openlab` 即可。使用 PyTorch 时继续运行 `setup_torch`，运行代码仓库项目时再执行 `setup_projects`。首次构建需要联网。PyTorch 镜像使用 CUDA 版本的安装包，使用 ARM 设备时请先确认平台兼容性。
+
+**Windows（PowerShell）**
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.setup_openlab
+.\.venv\Scripts\python.exe -m tools.setup_torch
+.\.venv\Scripts\python.exe -m tools.setup_projects
+```
+
+**macOS 或 Linux**
+
+```sh
+source .venv/bin/activate
+python -m tools.setup_openlab
+python -m tools.setup_torch
+python -m tools.setup_projects
+```
+
+打开[新建研究](http://127.0.0.1:4396/#new/open)，添加材料，描述研究问题，点击 **分析并讨论**。选择 **确认目标，配置资源**，核对计算预算后再启动研究。讨论时，工作台会将消息、材料摘要以及相关片段发送给模型服务商。输入格式和研究选项详见[工作台指南](./docs/workbench.md#bring-your-own-project)。
+
+### 在现有项目中使用 Skill
+
+也可以直接在 Codex 或 Claude Code 中使用 [AutoReRep Skill](./docs/skill.md)，无需启动工作台。使用 Python 3.11 或更高版本，在本仓库根目录选择对应的**一条命令**，将路径替换为已有项目的目录。
 
 ```sh
 python AutoReRep-Skill/install.py codex --project "/path/to/project"
 python AutoReRep-Skill/install.py claude --project "/path/to/project"
 ```
 
----
+## 欢迎参与共建
 
-欢迎对表征诊断感兴趣的开发者和研究者[提交 Issue](https://github.com/Silicon-Sojourners/AutoReRep/issues/new) 交流想法，或通过 [Pull Request](https://github.com/Silicon-Sojourners/AutoReRep/compare) 一起改进项目。
+我们非常欢迎所有对神经表征分析感兴趣的开发者和研究者一起共建 AutoReRep。你可以分享研究中遇到的问题、完善一张方法卡、贡献一个可复现的案例，或帮助我们改进工作台的使用体验。
+
+无论是提问、分享想法，还是第一次参与开源项目，都欢迎你[提交 Issue](https://github.com/Silicon-Sojourners/AutoReRep/issues/new) 或[发起 Pull Request](https://github.com/Silicon-Sojourners/AutoReRep/compare)。
