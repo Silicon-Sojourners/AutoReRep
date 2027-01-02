@@ -53,8 +53,13 @@ class SavedModel(BaseModel):
         if not value:
             return ""
         parts = urlsplit(value)
-        if parts.scheme not in ("http", "https") or not parts.netloc:
-            raise ValueError("base_url must be a valid http(s) URL")
+        if (
+            parts.scheme not in ("http", "https")
+            or not parts.netloc
+            or parts.username
+            or parts.password
+        ):
+            raise ValueError("base_url must be a valid http(s) URL without embedded credentials")
         return value.rstrip("/")
 
 
@@ -76,8 +81,13 @@ class Settings(BaseModel):
         if value is None or value == "":
             return value
         parts = urlsplit(value)
-        if parts.scheme not in ("http", "https") or not parts.netloc:
-            raise ValueError("base_url must be a valid http(s) URL")
+        if (
+            parts.scheme not in ("http", "https")
+            or not parts.netloc
+            or parts.username
+            or parts.password
+        ):
+            raise ValueError("base_url must be a valid http(s) URL without embedded credentials")
         return value.rstrip("/")
 
 
@@ -228,8 +238,14 @@ def _register_settings(app, ws, jobs):
 
     @app.post("/api/settings/models")
     def models(data: Settings):
+        same_provider = data.provider is None or data.provider == ws.config.get("provider")
+        model = (
+            data.model
+            if data.model is not None
+            else (ws.config["model"] if same_provider else "")
+        )
         ep = ws.endpoint(
-            data.model or ws.config["model"],
+            model,
             provider=data.provider,
             protocol=data.protocol,
             base_url=data.base_url,
@@ -247,7 +263,12 @@ def _register_settings(app, ws, jobs):
 
     @app.post("/api/settings/check")
     def check(data: Settings):
-        model = data.model or ws.config["model"]
+        same_provider = data.provider is None or data.provider == ws.config.get("provider")
+        model = (
+            data.model
+            if data.model is not None
+            else (ws.config["model"] if same_provider else "")
+        )
         ep = ws.endpoint(
             model,
             provider=data.provider,

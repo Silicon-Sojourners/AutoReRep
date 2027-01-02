@@ -72,15 +72,16 @@ def main():
                 or s.get("lab", {}).get("kind") != "autonomous"
             ):
                 raise SystemExit("Select a paused or completed workbench study.")
-            from autorerep.advisor import model_client
+            from autorerep.advisor import model_client, open_model_client
             from autorerep.openlab.cycle import present
 
+            ep = w.endpoint_for_run(s)
             agent = ProjectAgent(
                 w,
                 None,
                 s,
                 Event(),
-                client=model_client(w.key_for(s["model"]), s["model"]),
+                client=open_model_client(model_client, w.key_for_endpoint(ep), ep),
             )
             present(agent)
             w.save(s)

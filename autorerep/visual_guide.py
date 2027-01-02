@@ -7,6 +7,7 @@ from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from pydantic import BaseModel, Field
 
 from .advisor import compact
+from .llm import normalize_ai_message
 from .local import timestamp
 
 
@@ -152,7 +153,7 @@ variance gives explained fit variance for up to three principal components. neig
         HumanMessage(content=compact(dict(question=question, available=list(stats)))),
     ]
     steps, tokens = [], 0
-    response = client.bind_tools([inspect_view]).invoke(messages)
+    response = normalize_ai_message(client.bind_tools([inspect_view]).invoke(messages))
     tokens += (response.usage_metadata or {}).get("total_tokens", 0)
     messages.append(response)
     for call in response.tool_calls:
@@ -187,7 +188,9 @@ Available keys: """
             + compact(VisualBrief.model_json_schema())
         )
     )
-    result = client.bind(response_format={"type": "json_object"}).invoke(messages)
+    result = normalize_ai_message(
+        client.bind(response_format={"type": "json_object"}).invoke(messages)
+    )
     tokens += (result.usage_metadata or {}).get("total_tokens", 0)
     brief = VisualBrief.model_validate_json(
         result.text if isinstance(result.content, list) else result.content

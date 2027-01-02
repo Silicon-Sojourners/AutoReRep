@@ -46,6 +46,7 @@ const checkText=computed(()=>{
  if(result.message.includes('列表中没有'))return t('模型不可用','The provider did not list this model.','Le modèle ne figure pas dans la liste.')
  if(result.message.includes('鉴权失败'))return t('鉴权失败','Authentication failed. Check the API key.','Authentification refusée. Vérifiez la clé API.')
  const status=/HTTP (\d{3})/.exec(result.message)
+ if(result.message.includes('未提供模型列表接口'))return t(result.message,`Endpoint does not expose a model list (${status?.[0]||'HTTP 404'}). Check the URL and protocol.`,`Le point de terminaison n’expose pas de liste de modèles (${status?.[0]||'HTTP 404'}). Vérifiez l’URL et le protocole.`)
  return status?status[0]:t('连接错误','Check your connection and API key.','Vérifiez la connexion et la clé API.')
 })
 async function save(){
@@ -60,7 +61,7 @@ async function save(){
       saved_models:savedModels.value,
       kb_path:kb.value.trim(),
       mode:mode.value,
-      ...(apiKey.value.trim()?{api_key:apiKey.value.trim()}:{})})
+      ...(!(providerId.value==='custom'&&noAuth.value)&&apiKey.value.trim()?{api_key:apiKey.value.trim()}:{})})
    savedDirty.value=false
    message.success(t('已保存本地设置','Settings saved','Paramètres enregistrés')); emit('saved')
  } catch(e) {issue.value=errorText(e)}

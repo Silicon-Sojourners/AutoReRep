@@ -8,7 +8,7 @@ from math import prod
 from typing import Literal
 
 from langchain.tools import tool
-from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from pydantic import BaseModel, Field, ValidationError
 
 from .. import advisor
@@ -548,7 +548,7 @@ class Scientist(Advisor):
 
     def call(self, run, messages, fn=None, *, raw=False):
         if self.client is None:
-            if not self.key:
+            if not self.key and not self.no_auth:
                 raise ModelUnavailable("开放实验需要在线模型，请先配置 模型服务。")
             self._ensure_client()
         model = (
@@ -687,7 +687,13 @@ Check the site contract and the precise mathematical role of each source. prereq
         messages.append(HumanMessage(content=request + " Call only the requested tool now."))
         for _ in range(3):
             msg = self.call(run, messages, fn)
-            messages.append(msg)
+            invalid = getattr(msg, "invalid_tool_calls", None) or []
+            if not msg.tool_calls and invalid:
+                messages.append(
+                    AIMessage(content=msg.content or "(malformed tool call)")
+                )
+            else:
+                messages.append(msg)
             ok = False
             for call in msg.tool_calls:
                 try:
@@ -702,6 +708,16 @@ Check the site contract and the precise mathematical role of each source. prereq
                 messages.append(
                     ToolMessage(content=compact(value), tool_call_id=call["id"])
                 )
+            if msg.tool_calls and invalid:
+                for inv in invalid:
+                    if inv.get("id"):
+                        messages.append(
+                            ToolMessage(
+                                content=compact({"error": "Malformed tool arguments"}),
+                                tool_call_id=inv["id"],
+                                status="error",
+                            )
+                        )
             if ok:
                 return
             messages.append(

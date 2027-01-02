@@ -973,8 +973,20 @@ class ProjectAgent:
                 return {"action": "act"}
             focus = equation_repair.focus(self)
             if focus:
+                from ..llm import is_deepseek_endpoint
+
+                ep = (
+                    self.ws.endpoint_for_run(s)
+                    if hasattr(self.ws, "endpoint_for_run")
+                    else None
+                )
+                is_ds = (
+                    is_deepseek_endpoint(ep)
+                    if ep is not None
+                    else s["model"].startswith("deepseek")
+                )
                 if (
-                    s["model"].startswith("deepseek")
+                    is_ds
                     and "write_file" in self.tools
                     and (
                         focus.get("unanswered_measurement")

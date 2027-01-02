@@ -1,4 +1,4 @@
-import { computed, ref, watch, type Ref } from 'vue'
+import { computed, nextTick, ref, watch, type Ref } from 'vue'
 import { api, errorText, type Protocol, type Provider, type SavedModel, type Settings } from '../api'
 import { t, ui } from '../i18n'
 import { provider } from '../lab/research'
@@ -19,11 +19,20 @@ export function inferInitialProvider(value: string): Provider {
   return 'custom'
 }
 
-export function hostOf(url: string) {
+export function endpointScope(url: string) {
+  const raw = url.trim()
   try {
-    return new URL(url.trim()).host.toLowerCase()
+    const parsed = new URL(raw)
+    const scheme = parsed.protocol.replace(/:$/, '').toLowerCase()
+    const hostname = parsed.hostname.toLowerCase()
+    const port =
+      parsed.port || (scheme === 'https' ? '443' : scheme === 'http' ? '80' : '')
+    const host = hostname.includes(':') && !hostname.startsWith('[') ? `[${hostname}]` : hostname
+    const origin = port ? `${scheme}://${host}:${port}` : `${scheme}://${host}`
+    const path = parsed.pathname.replace(/\/+/g, '/').replace(/\/+$/, '')
+    return `${origin}${path}`
   } catch {
-    return url.trim().toLowerCase()
+    return raw.toLowerCase().replace(/\/+$/, '')
   }
 }
 
@@ -46,7 +55,7 @@ export function useModelSettings(settings: Settings, apiClient: Pick<typeof api,
       protocol: 'openai_responses' as Protocol,
       base_url: 'https://api.openai.com/v1',
       default_model: 'gpt-6.3-astra',
-      models: ['gpt-6.3-astra'],
+      models: ['gpt-6.3-astra', 'gpt-6.2-sol', 'gpt-6.2-terra', 'gpt-6-luna', 'gpt-5.6-luna'],
     },
   }))
 
@@ -109,12 +118,12 @@ export function useModelSettings(settings: Settings, apiClient: Pick<typeof api,
       : presetInfo.value[providerId.value].base_url,
   )
   const effectiveUrl = computed(() => (baseUrl.value.trim() || urlPlaceholder.value).replace(/\/+$/, ''))
-  const keySlot = computed(() => `${providerId.value}|${protocol.value}|${hostOf(effectiveUrl.value)}`)
+  const keySlot = computed(() => `${providerId.value}|${endpointScope(effectiveUrl.value)}`)
   const savedSlot = computed(() => {
     const p = settings.provider || inferInitialProvider(settings.model)
     const pr = settings.protocol || (p === 'custom' ? 'openai_chat' : presetInfo.value[p].protocol)
     const url = settings.base_url || (p === 'custom' ? protocolDefaults.value[pr] : presetInfo.value[p].base_url)
-    return `${p}|${pr}|${hostOf(url)}`
+    return `${p}|${endpointScope(url)}`
   })
   const knownKey = computed(
     () => Boolean(noAuth.value && providerId.value === 'custom') || (settings.connected && keySlot.value === savedSlot.value),
@@ -187,28 +196,35 @@ export function useModelSettings(settings: Settings, apiClient: Pick<typeof api,
   }
 
   function onProviderChange(next: Provider) {
+    providerId.value = next
     fetchedModels.value = []
     if (next === 'deepseek' || next === 'openai') {
       const preset = presetInfo.value[next]
-      const other = presetInfo.value[next === 'deepseek' ? 'openai' : 'deepseek']
       protocol.value = preset.protocol
       baseUrl.value = preset.base_url
       noAuth.value = false
-      if (!model.value.trim() || model.value === other.default_model) {
+      if (!model.value.trim() || inferInitialProvider(model.value) !== next) {
         model.value = preset.default_model
       }
     } else {
+      const presetModels = new Set([
+        ...(presetInfo.value.deepseek.models || [presetInfo.value.deepseek.default_model]),
+        ...(presetInfo.value.openai.models || [presetInfo.value.openai.default_model]),
+      ])
       if (
+        protocol.value === presetInfo.value.openai.protocol &&
+        baseUrl.value === presetInfo.value.openai.base_url
+      ) {
+        protocol.value = 'openai_chat'
+        baseUrl.value = protocolDefaults.value.openai_chat
+      } else if (
         !baseUrl.value.trim() ||
         baseUrl.value === presetInfo.value.deepseek.base_url ||
         baseUrl.value === presetInfo.value.openai.base_url
       ) {
         baseUrl.value = protocolDefaults.value[protocol.value]
       }
-      if (
-        model.value === presetInfo.value.deepseek.default_model ||
-        model.value === presetInfo.value.openai.default_model
-      ) {
+      if (presetModels.has(model.value)) {
         model.value = ''
       }
     }
@@ -242,6 +258,9 @@ export function useModelSettings(settings: Settings, apiClient: Pick<typeof api,
   watch(keySlot, () => {
     apiKey.value = ''
     issue.value = ''
+  })
+  watch(noAuth, (enabled) => {
+    if (enabled) apiKey.value = ''
   })
   watch([providerId, protocol, baseUrl, noAuth, model, apiKey, () => ui.primary], () => {
     checkSeq += 1
@@ -295,9 +314,14 @@ export function useModelSettings(settings: Settings, apiClient: Pick<typeof api,
       if (seq === fetchSeq && sameEndpointAndAuth(snapshot)) {
         if (result.ok) {
           fetchedModels.value = result.models
-          if (!model.value.trim() && result.models.length) model.value = result.models[0]
+          if (!model.value.trim() && result.models.length) {
+            model.value = result.models[0]
+            await nextTick()
+          }
         }
-        checkResult.value = { ok: result.ok, message: result.message }
+        if (seq === fetchSeq && sameEndpointAndAuth(snapshot)) {
+          checkResult.value = { ok: result.ok, message: result.message }
+        }
       }
     } catch (e) {
       if (seq === fetchSeq && sameEndpointAndAuth(snapshot)) {

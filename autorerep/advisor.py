@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 
 import httpx
 from langchain.tools import tool
-from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from pydantic import BaseModel, Field, ValidationError
 
 from . import literature
@@ -19,9 +19,13 @@ from .llm import (
     GEMINI_BASE_URL,
     NO_AUTH_SENTINEL,
     OPENAI_BASE_URL,
+    _NOOP_AUTH,
     _anthropic_url,
     _gemini_root,
+    _strip_auth_header,
     build_chat_model,
+    endpoint_scope,
+    normalize_ai_message,
     resolve_endpoint,
 )
 from .local import openai_model
@@ -41,11 +45,25 @@ ANTHROPIC = ANTHROPIC_BASE_URL
 GEMINI = GEMINI_BASE_URL
 
 
-def _get_json(url, headers):
+def _get_json(url, headers, *, no_auth=False):
     if urlopen is _DEFAULT_URLOPEN:
-        res = httpx.get(url, headers=headers, timeout=10.0, follow_redirects=True)
-        res.raise_for_status()
-        return res.json()
+        origin = endpoint_scope(url).split("/", 3)[:3]
+
+        def _guard_redirect(req: httpx.Request) -> None:
+            if no_auth or endpoint_scope(str(req.url)).split("/", 3)[:3] != origin:
+                _strip_auth_header(req)
+
+        client_kwargs = {
+            "timeout": 10.0,
+            "follow_redirects": True,
+            "event_hooks": {"request": [_guard_redirect]},
+        }
+        if no_auth:
+            client_kwargs["auth"] = _NOOP_AUTH
+        with httpx.Client(**client_kwargs) as client:
+            res = client.get(url, headers=headers)
+            res.raise_for_status()
+            return res.json()
     req = Request(url, headers=headers)
     with urlopen(req, timeout=10) as res:
         return json.load(res)
@@ -85,7 +103,7 @@ def list_models(
             seen_cursors = set()
             for _ in range(_MAX_MODEL_PAGES):
                 url = _append_query(base, {"after_id": after_id} if after_id else None)
-                data = _get_json(url, headers)
+                data = _get_json(url, headers, no_auth=endpoint.no_auth)
                 page = [
                     x["id"]
                     for x in data.get("data", [])
@@ -106,7 +124,7 @@ def list_models(
                 url = _append_query(
                     base, {"pageToken": page_token} if page_token else None
                 )
-                data = _get_json(url, headers)
+                data = _get_json(url, headers, no_auth=endpoint.no_auth)
                 page = [
                     x["name"].removeprefix("models/")
                     for x in data.get("models", [])
@@ -120,7 +138,7 @@ def list_models(
                 page_token = next_token
         else:
             headers = {"Authorization": "Bearer " + effective_key} if effective_key else {}
-            data = _get_json(endpoint.base_url + "/models", headers)
+            data = _get_json(endpoint.base_url + "/models", headers, no_auth=endpoint.no_auth)
             raw = [
                 x["id"]
                 for x in data["data"]
@@ -365,7 +383,7 @@ class Advisor:
             run["model_issue"] = None
         if run["mode"] == "offline" or run.get("model_issue"):
             return None
-        if not self.key and not self.client:
+        if not self.key and not self.no_auth and not self.client:
             if strict:
                 raise ModelUnavailable("未配置 模型密钥，请在本地设置中填写后继续。")
             run["model_issue"] = "未配置 API 密钥，已使用本地研究策略。"
@@ -467,7 +485,13 @@ class Advisor:
             choice = self.client.bind_tools([fn])
             for _ in range(2):
                 response = self._call(choice, messages, run)
-                messages.append(response)
+                invalid = getattr(response, "invalid_tool_calls", None) or []
+                if not response.tool_calls and invalid:
+                    messages.append(
+                        AIMessage(content=response.content or "(malformed tool call)")
+                    )
+                else:
+                    messages.append(response)
                 success = False
                 for call in response.tool_calls:
                     try:
@@ -479,6 +503,16 @@ class Advisor:
                     record["tools"].append(dict(name=call["name"], args=call["args"], result=value))
                     brief = literature.digest(call["name"],value,sent) if local_catalog else value
                     messages.append(ToolMessage(content=compact(brief), tool_call_id=call["id"]))
+                if response.tool_calls and invalid:
+                    for inv in invalid:
+                        if inv.get("id"):
+                            messages.append(
+                                ToolMessage(
+                                    content=compact({"error": "Malformed tool arguments"}),
+                                    tool_call_id=inv["id"],
+                                    status="error",
+                                )
+                            )
                 if success:
                     break
                 messages.append(HumanMessage(content=f"No usable information was returned. Call {fn.name} with a valid identifier or a more focused query."))
@@ -495,7 +529,7 @@ class Advisor:
         record = dict(role="intervene" if trial["kind"] == "intervention" else "execute",
                       round=run["round"], calls=[], tools=[])
         run["interactions"].append(record)
-        if not self.key and not self.client:
+        if not self.key and not self.no_auth and not self.client:
             raise ModelUnavailable("请配置 模型密钥后继续。")
         spec = dict(experiment_id=trial["id"], protocol=trial["protocol"],
                     hypothesis=next({k:v for k,v in h.items() if k not in ("draft","transfers")} for h in run["hypotheses"]
@@ -524,10 +558,7 @@ class Advisor:
     @staticmethod
     def _call(model, messages, run):
         run["usage"]["requests"] += 1
-        response = model.invoke(messages)
-        # Responses may return typed blocks. Keep the tool call ids on the original message.
-        if isinstance(response.content, list):
-            response.content = response.text
+        response = normalize_ai_message(model.invoke(messages))
         usage = response.usage_metadata or {}
         run["usage"]["tokens"] += usage.get("total_tokens", 0)
         if run.get("interactions"):
